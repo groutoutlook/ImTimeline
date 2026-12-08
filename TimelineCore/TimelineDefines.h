@@ -267,7 +267,9 @@ struct sInputData {
 enum class eDragState {
     None,
     DragNode,
-    DragNodeEnd
+    DragNodeEnd,
+    ResizeNode,
+    ResizeNodeEnd
 };
 
 struct DragData {

@@ -109,6 +109,12 @@ void HorizontalNodeView::DrawNodeView(const ImRect &area, const sTimelineSection
             pContext->mDragData.DragStartMouseDelta = pContext->GetLastInputData().MousePos - slotP1;
             pContext->mDragData.DragRect = nodeRect;
         }
+        if (bIsSelected && pContext->IsDragging() == false && ImGui::IsMouseClicked(ImGuiMouseButton_Left) &&
+            std::abs(pContext->GetLastInputData().MousePos.x - nodeRect.Max.x) <= 8.0f) {
+            pContext->mDragData.DragState = eDragState::ResizeNode;
+            pContext->mDragData.DragNode = node;
+            pContext->mDragData.DragRect = nodeRect;
+        }
     });
 
     draw_list->PopClipRect();

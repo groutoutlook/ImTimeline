@@ -526,21 +526,28 @@ bool Timeline::DrawTimeline()
         if (mDragData.DragStartTimestamp == -1)
             mDragData.DragStartTimestamp = mouseTimestamp - mSelectedNode->start;
 
-        mDragData.DragNode.start = mouseTimestamp - mDragData.DragStartTimestamp;
-        f32 nodeWith = mSelectedNode->end - mSelectedNode->start;
-        mDragData.DragNode.end = mDragData.DragNode.start + nodeWith;
+        if (mDragData.DragState == eDragState::ResizeNode) {
+            mDragData.DragNode.start = mSelectedNode->start;
+            mDragData.DragNode.end = std::max(mSelectedNode->start + 1, mouseTimestamp);
+        } else {
+            mDragData.DragNode.start = mouseTimestamp - mDragData.DragStartTimestamp;
+            f32 nodeWith = mSelectedNode->end - mSelectedNode->start;
+            mDragData.DragNode.end = mDragData.DragNode.start + nodeWith;
+        }
         mDragData.DragNode.displayProperties.mBackgroundColor = mSelectedNode->displayProperties.mBackgroundColor + 0x00301000;
 
         if (mInputData.LeftMouseDown == false) {
-            mDragData.DragState = eDragState::DragNodeEnd;
+            mDragData.DragState = mDragData.DragState == eDragState::ResizeNode ? eDragState::ResizeNodeEnd : eDragState::DragNodeEnd;
         }
 
-        if (mDragData.DragState == eDragState::DragNodeEnd) {
+        if (mDragData.DragState == eDragState::DragNodeEnd || mDragData.DragState == eDragState::ResizeNodeEnd) {
 
-            if(mSelectedTimelineIndex >= 0)
+            if(mSelectedTimelineIndex >= 0 && mDragData.DragState == eDragState::DragNodeEnd)
                 {
                     MoveNode(mSelectedNode, mDragData.DragNode.start, mSelectedTimelineIndex);
                 }
+            else if (mSelectedNode != nullptr && mDragData.DragState == eDragState::ResizeNodeEnd)
+                mSelectedNode->end = std::max(mSelectedNode->start + 1, mDragData.DragNode.end);
   
             mDragData.DragState = eDragState::None;
             mDragData.DragStartTimestamp = -1;
