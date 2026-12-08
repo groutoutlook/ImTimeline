@@ -1156,7 +1156,8 @@ void Timeline::CollectInputData(sInputData& a_outInputData, f32 aDeltaTime)
     mInputData.MouseScrollHorizontal = io.MouseWheelH;
     // mInputData.MouseDownDuration += io.MouseDownDuration[0];
 
-    if (ImGui::IsKeyDown(ImGuiKey_Delete) || ImGui::IsKeyDown(ImGuiKey_Backspace)) {
+    if (!ImGui::IsAnyItemActive() && !ImGui::GetIO().WantTextInput &&
+        (ImGui::IsKeyDown(ImGuiKey_Delete) || ImGui::IsKeyDown(ImGuiKey_Backspace))) {
         // DeleteSelection();
         mNextActionFlags.set(eNextAction::ActionDelete);
     }

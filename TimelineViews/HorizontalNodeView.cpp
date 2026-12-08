@@ -111,9 +111,11 @@ void HorizontalNodeView::DrawNodeView(const ImRect &area, const sTimelineSection
         }
         if (bIsSelected && pContext->IsDragging() == false && ImGui::IsMouseClicked(ImGuiMouseButton_Left) &&
             std::abs(pContext->GetLastInputData().MousePos.x - nodeRect.Max.x) <= 8.0f) {
+            pContext->SelectNode(&node);
             pContext->mDragData.DragState = eDragState::ResizeNode;
             pContext->mDragData.DragNode = node;
             pContext->mDragData.DragRect = nodeRect;
+            pContext->mDragData.DragStartMouseDelta.x = nodeRect.GetWidth();
         }
     });
 
