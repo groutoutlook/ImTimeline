@@ -1,5 +1,6 @@
 #pragma once
 #include <iostream>
+#include <spdlog/spdlog.h>
 #include <deque>
 #include <string>
 #include <mutex>
@@ -50,7 +51,9 @@ public:
          //newEntry.timestamp = std::chrono::system_clock::now().time_since_epoch().count();
         mLogBuffer.emplace_back(newEntry);
 
-        std::cout << newEntry.message << std::endl;
+        const auto level = aLevel == eLogLevel::Warning ? spdlog::level::warn :
+                           aLevel == eLogLevel::Error ? spdlog::level::err : spdlog::level::trace;
+        spdlog::log(level, "{}", newEntry.message);
     }
 
     void OnDebugGUI() {
